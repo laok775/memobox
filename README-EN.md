@@ -440,6 +440,18 @@ Unlike the first-source scope fields (`project`, `workspace`, and `team`), `cura
 
 The optional `--valid-until` sets a review date for the merged memory. Use an ISO 8601 date or a datetime with a time zone. If you omit it, the merged memory has no deadline, even if its sources do. The date does not change access or status or schedule a review.
 
+**Tag and participant order after a merge**
+
+`curate merge` takes the tags in `--tags` first, then each source's tags in source ID order, and finally adds `merged`. Each tag keeps its first position, so an existing `merged` stays where it first appeared. Participants also keep their first-seen order across sources. Each source ID is processed only once.
+
+For example, `task-1` has tags `one, merged, shared` and participants `Ari, Bo`. `task-2` has tags `two, shared` and participants `Cy, Bo`. With `--tags shared,extra,shared`, the results depend on the source order.
+
+| Source IDs in input order | Merged tags | Merged participants |
+| --- | --- | --- |
+| `task-1 task-2` | `shared, extra, one, merged, two` | `Ari, Bo, Cy` |
+| `task-2 task-1` | `shared, extra, two, one, merged` | `Cy, Bo, Ari` |
+| `task-1 task-2 task-1` | `shared, extra, one, merged, two` | `Ari, Bo, Cy` |
+
 ## Claude Code / Codex Plugin
 
 The first MemoBox plugin is a **skills-only plugin**. It does not start an MCP server. Reads use the `.memobox` file protocol; writes and maintenance use the `memobox` CLI.

@@ -442,6 +442,18 @@ memobox --store .memobox status <id> pinned
 
 可选参数 `--valid-until` 用于设置合并后记忆的复查日期。可填写 ISO 8601 日期或带时区的日期时间。省略时，即使来源记忆有复查日期，合并后的记忆也不会继承。该日期不会更改访问权限或状态，也不会自动安排复查。
 
+**合并后的标签和参与者顺序**
+
+`curate merge` 先按输入顺序收集 `--tags` 指定的标签，再按来源 ID 的顺序依次加入各条记忆的标签，最后补上 `merged`。每个标签只保留第一次出现的位置，因此已有的 `merged` 不会移到末尾。参与者也按在各来源中首次出现的顺序排列。重复的来源 ID 只处理一次。
+
+例如，`task-1` 的标签为 `one, merged, shared`，参与者为 `Ari, Bo`。在 `task-2` 中，两者分别为 `two, shared` 和 `Cy, Bo`。传入 `--tags shared,extra,shared` 时，结果如下。
+
+| 来源 ID（按输入顺序） | 合并后的标签 | 合并后的参与者 |
+| --- | --- | --- |
+| `task-1 task-2` | `shared, extra, one, merged, two` | `Ari, Bo, Cy` |
+| `task-2 task-1` | `shared, extra, two, one, merged` | `Cy, Bo, Ari` |
+| `task-1 task-2 task-1` | `shared, extra, one, merged, two` | `Ari, Bo, Cy` |
+
 ## Claude Code / Codex Plugin
 
 MemoBox 第一版插件是 **skills-only plugin**：它不启动 MCP server。读取走 `.memobox` 文件协议，写入和维护走 `memobox` CLI。
